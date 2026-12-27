@@ -1,121 +1,52 @@
-# Schedule Generator App with AI
+# Schedule Generator
 
-Aplikasi mobile Flutter untuk generate jadwal harian/mingguan secara otomatis menggunakan AI (Claude by Anthropic).
+Tulis tugas seperti bicara, lalu waktunya dicarikan. Satu kode Flutter untuk Android, iOS, dan web.
 
-## Fitur Utama
+## Yang bisa dilakukan
 
-- **AI-Powered Schedule Generation** — Input tugas, prioritas, dan waktu. AI menghasilkan jadwal optimal secara otomatis.
-- **Task Input & Customization** — Tambah tugas dengan durasi, prioritas, deadline, dan kategori. Set preferensi jam kerja dan istirahat.
-- **Smart Schedule Output** — View harian dan mingguan. Auto-balanced workload distribution.
-- **Local Storage** — Tugas dan preferensi tersimpan di perangkat.
+- **Tambah tugas dengan satu kalimat**, misalnya `revisi laporan 2 jam penting sebelum jumat`. Lama, jam, tenggat, prioritas, dan kategorinya dibaca sendiri.
+- **Susun jadwal** untuk satu hari atau tujuh hari ke depan. Yang mendesak didahulukan, yang butuh fokus ditaruh di jam segar, tugas panjang dipecah, dan selalu ada jeda.
+- **Geser dan panjangkan** blok langsung di jadwal. Blok yang tertabrak terdorong sendiri, yang dikunci tetap di tempat. Semuanya bisa dibatalkan.
+- **Mode fokus** dengan penghitung waktu untuk satu blok.
+- **Gemini, kalau mau.** Tanpa kunci pun jadwalnya tetap bisa disusun.
 
-## Struktur File
+Harinya digambar sebagai langit: subuh di atas, malam di bawah, dan matahari atau bulan menandai jam sekarang.
 
-```
-lib/
-├── main.dart                        # Entry point aplikasi
-├── models/
-│   ├── task_model.dart              # Model tugas + Priority + Category enum
-│   ├── task_model.g.dart            # Generated Hive adapter
-│   └── schedule_model.dart          # ScheduleBlock, DaySchedule, WeekSchedule, WorkPreferences
-├── services/
-│   ├── ai_schedule_service.dart     # Integrasi Anthropic Claude API
-│   └── storage_service.dart         # Local storage (SharedPreferences)
-├── providers/
-│   ├── task_provider.dart           # State management untuk tugas
-│   └── schedule_provider.dart       # State management untuk jadwal + preferensi
-├── screens/
-│   ├── home/
-│   │   └── home_screen.dart         # Bottom navigation utama
-│   ├── tasks/
-│   │   ├── tasks_screen.dart        # Daftar tugas + statistik
-│   │   └── add_task_sheet.dart      # Bottom sheet tambah/edit tugas
-│   ├── schedule/
-│   │   ├── schedule_screen.dart     # Tampilan jadwal harian & mingguan
-│   │   └── preferences_sheet.dart  # Setting jam kerja & istirahat
-│   └── settings/
-│       └── settings_screen.dart     # Konfigurasi API Key
-├── widgets/
-│   └── common_widgets.dart          # Reusable widgets (TaskCard, ScheduleBlockCard, dll)
-└── theme/
-    └── app_theme.dart               # Tema aplikasi (light & dark)
-```
+## Menjalankan
 
-## Setup & Instalasi
+Butuh Flutter 3.35 ke atas.
 
-### 1. Prerequisites
-- Flutter SDK >= 3.0.0
-- Dart SDK >= 3.0.0
-- Android Studio / VS Code dengan Flutter extension
-
-### 2. Clone & Install Dependencies
 ```bash
-git clone <repo_url>
-cd schedule_ai_app
 flutter pub get
-```
-
-### 3. Generate Hive Adapters (opsional, sudah disertakan)
-```bash
-flutter packages pub run build_runner build --delete-conflicting-outputs
-```
-
-### 4. Jalankan Aplikasi
-```bash
 flutter run
 ```
 
-### 5. Konfigurasi API Key
-1. Buka tab **Pengaturan** di aplikasi
-2. Masukkan Google Gemini API Key (dapatkan di [aistudio.google.com](https://aistudio.google.com))
-3. Klik **Simpan API Key**
+Tes:
 
-## Cara Penggunaan
-
-### Menambah Tugas
-1. Buka tab **Tugas**
-2. Klik tombol **+** (FAB)
-3. Isi nama, durasi, prioritas, dan kategori
-4. Tambahkan deadline jika ada
-5. Klik **Tambah Tugas**
-
-### Generate Jadwal Harian
-1. Buka tab **Jadwal**
-2. Pastikan mode **Harian** aktif
-3. Klik tombol **Buat Jadwal**
-4. AI akan menyusun jadwal optimal berdasarkan tugas dan preferensi
-
-### Generate Jadwal Mingguan
-1. Buka tab **Jadwal**
-2. Klik **Mingguan** di toggle view
-3. Klik **Buat Jadwal**
-4. AI mendistribusikan tugas secara merata sepanjang minggu
-
-### Atur Preferensi Waktu
-1. Di tab Jadwal, klik ikon **⊕** (tune) di kanan atas
-2. Set jam mulai kerja, selesai, dan istirahat
-3. Tambahkan catatan untuk AI (opsional)
-4. Klik **Simpan Preferensi**
-
-## Teknologi
-
-| Package | Kegunaan |
-|---------|----------|
-| `provider` | State management |
-| `http` | HTTP client untuk Gemini API |
-| `shared_preferences` | Penyimpanan lokal |
-| `google_fonts` | Font DM Sans & DM Serif Display |
-| `uuid` | Generate unique ID |
-| `intl` | Format tanggal |
-
-## Catatan Keamanan
-
-> ⚠️ **Penting**: API Key disimpan di SharedPreferences (tidak terenkripsi).
-> Untuk production, gunakan Flutter Secure Storage atau simpan di backend.
-
-```dart
-// Ganti StorageService._apiKeyKey dengan flutter_secure_storage:
-// import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-// final storage = FlutterSecureStorage();
-// await storage.write(key: 'api_key', value: key);
+```bash
+flutter test
 ```
+
+Setiap push ke `main` membangun versi web lewat `.github/workflows/web.yml`. Aktifkan sekali di Settings, Pages, Source: **GitHub Actions**.
+
+## Memakai Gemini
+
+1. Buat kunci di [aistudio.google.com](https://aistudio.google.com).
+2. Tempel di Pengaturan.
+
+Aplikasinya memakai alias `gemini-flash-latest`, yang diarahkan Google ke model Flash terbaru. Jawaban AI selalu diperiksa: blok yang bertabrakan, di luar jam kerja, atau terlewat disusun ulang dengan aturan biasa.
+
+Kuncinya disimpan di perangkat tanpa enkripsi dan dikirim langsung ke Google. Jangan menaruh kunci di dalam kode.
+
+## Susunan kode
+
+| Berkas | Isi |
+| --- | --- |
+| `lib/services/planner.dart` | Penyusun jadwal tanpa internet |
+| `lib/services/quick_add.dart` | Pembaca kalimat jadi tugas |
+| `lib/services/gemini.dart` | Permintaan ke Gemini dan pemeriksaan jawabannya |
+| `lib/services/app_state.dart` | Tugas, jadwal, dan penyimpanan |
+| `lib/screens` | Tugas, hari, minggu, dan fokus |
+| `lib/widgets` | Langit, kaca, dan lembar isian |
+
+Huruf Figtree memakai lisensi SIL OFL.

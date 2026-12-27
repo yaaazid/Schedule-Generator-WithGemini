@@ -1,40 +1,36 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'providers/task_provider.dart';
-import 'providers/schedule_provider.dart';
-import 'services/storage_service.dart';
-import 'screens/home/home_screen.dart';
-import 'theme/app_theme.dart';
+import 'package:flutter/services.dart';
 
-void main() async {
+import 'core/scope.dart';
+import 'core/theme.dart';
+import 'screens/shell.dart';
+import 'services/app_state.dart';
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ScheduleAIApp());
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(['Figtree'], await rootBundle.loadString('assets/fonts/OFL-Figtree.txt'));
+  });
+  runApp(ScheduleApp(state: await AppState.load()));
 }
 
-class ScheduleAIApp extends StatelessWidget {
-  const ScheduleAIApp({super.key});
+class ScheduleApp extends StatelessWidget {
+  const ScheduleApp({super.key, required this.state});
+  final AppState state;
 
   @override
-  Widget build(BuildContext context) {
-    final storageService = StorageService();
-
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(
-          create: (_) => TaskProvider(storage: storageService),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => ScheduleProvider(storage: storageService),
-        ),
-      ],
-      child: MaterialApp(
-        title: 'Schedule AI',
+  Widget build(BuildContext context) => AppScope(
+    state: state,
+    child: Builder(
+      builder: (context) => MaterialApp(
+        title: 'Schedule Generator',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: ThemeMode.system,
-        home: const HomeScreen(),
+        themeMode: context.app.mode,
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        home: const Shell(),
       ),
-    );
-  }
+    ),
+  );
 }

@@ -1,38 +1,28 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
-
-  <!-- iOS meta tags & icons -->
+  <title>Schedule Generator</title>
+  <meta name="description" content="Tulis tugasmu seperti bicara, lalu waktunya dicarikan. Jadwal harian dan mingguan, dengan atau tanpa AI.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#5aaeed">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="myschedule">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Schedule">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>myschedule</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: linear-gradient(#5aaeed, #bfe1f6 60%, #ffe6c7); }
+    #muat { position: fixed; inset: 0; display: grid; place-items: center; }
+    #muat i { width: 74px; height: 74px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fffdf2, #ffd873 55%, #ffb648); box-shadow: 0 0 70px 26px #ffe3a3aa; animation: p 1.5s ease-in-out infinite alternate; }
+    @keyframes p { to { transform: translateY(-16px); } }
+    @media (prefers-reduced-motion: reduce) { #muat i { animation: none; } }
+  </style>
 </head>
 <body>
+  <div id="muat" role="status" aria-label="Memuat Schedule Generator"><i></i></div>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

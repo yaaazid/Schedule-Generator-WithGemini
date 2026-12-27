@@ -1,12 +1,11 @@
 {
-    "name": "myschedule",
-    "short_name": "myschedule",
+    "name": "Schedule Generator",
+    "short_name": "Schedule",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#5aaeed",
+    "theme_color": "#5aaeed",
+    "description": "Susun tugas jadi jadwal, dengan atau tanpa AI.",
     "prefer_related_applications": false,
     "icons": [
         {
