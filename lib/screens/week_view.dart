@@ -202,7 +202,7 @@ class _Strip extends StatelessWidget {
             color: b.isTask ? null : Colors.white.withValues(alpha: .38),
             border: Border.all(color: Colors.white.withValues(alpha: .45)),
           ),
-          child: w > 54 && b.isTask
+          child: w > 76 && b.isTask
               ? Text(
                   b.title,
                   maxLines: h > 100 ? 3 : 2,
