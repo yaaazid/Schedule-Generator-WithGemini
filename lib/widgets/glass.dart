@@ -1,45 +1,32 @@
 import 'dart:math';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 
-/// Permukaan kaca: latar diburamkan dan dijenuhkan, tepinya menangkap cahaya dari kiri atas.
+/// Permukaan kaca: warnanya pekat dan tepinya menangkap cahaya dari kiri atas.
+/// Latarnya sengaja tidak diburamkan: di web itu berarti seluruh layar dihitung ulang setiap ada yang bergerak.
 class Glass extends StatelessWidget {
-  const Glass({super.key, required this.child, this.radius = 28, this.padding, this.tint, this.blur = 20});
+  const Glass({super.key, required this.child, this.radius = 28, this.padding, this.tint});
 
   final Widget child;
-  final double radius, blur;
+  final double radius;
   final EdgeInsetsGeometry? padding;
   final Color? tint;
-
-  static const _vivid = ColorFilter.matrix([
-    1.34, -.25, -.09, 0, 0, //
-    -.11, 1.2, -.09, 0, 0,
-    -.11, -.25, 1.36, 0, 0,
-    0, 0, 0, 1, 0,
-  ]);
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(radius),
-      boxShadow: const [BoxShadow(color: Color(0x2B0A1033), blurRadius: 34, offset: Offset(0, 14))],
+      boxShadow: const [BoxShadow(color: Color(0x2B0A1033), blurRadius: 24, offset: Offset(0, 10))],
     ),
     child: ClipRRect(
       borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ImageFilter.compose(
-          outer: _vivid,
-          inner: ImageFilter.blur(sigmaX: blur, sigmaY: blur, tileMode: TileMode.mirror),
-        ),
-        child: CustomPaint(
-          foregroundPainter: _Rim(radius),
-          child: ColoredBox(
-            color: tint ?? const Color(0x59101A3E),
-            child: Padding(padding: padding ?? EdgeInsets.zero, child: child),
-          ),
+      child: CustomPaint(
+        foregroundPainter: _Rim(radius),
+        child: ColoredBox(
+          color: (tint ?? const Color(0xDE101A3E)).withValues(alpha: .95),
+          child: Padding(padding: padding ?? EdgeInsets.zero, child: child),
         ),
       ),
     ),

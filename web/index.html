@@ -13,16 +13,79 @@
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="main.dart.js" as="script">
   <style>
     html, body { margin: 0; height: 100%; background: linear-gradient(#5aaeed, #bfe1f6 60%, #ffe6c7); }
     #muat { position: fixed; inset: 0; display: grid; place-items: center; }
     #muat i { width: 74px; height: 74px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fffdf2, #ffd873 55%, #ffb648); box-shadow: 0 0 70px 26px #ffe3a3aa; animation: p 1.5s ease-in-out infinite alternate; }
     @keyframes p { to { transform: translateY(-16px); } }
+    #muat { transition: opacity .35s; z-index: 9; pointer-events: none; background: inherit; }
     @media (prefers-reduced-motion: reduce) { #muat i { animation: none; } }
   </style>
 </head>
 <body>
   <div id="muat" role="status" aria-label="Memuat Schedule Generator"><i></i></div>
+  <script>
+    (function () {
+      // mesin gambarnya besar, jadi diambil bersamaan dengan programnya, bukan sesudahnya
+      var chromium = navigator.vendor === 'Google Inc.' && 'ImageDecoder' in window && Intl.v8BreakIterator && Intl.Segmenter;
+      fetch('canvaskit/' + (chromium ? 'chromium/' : '') + 'canvaskit.wasm', { priority: 'high' }).catch(function () {});
+
+      // kartu grafis sungguhan, atau hanya ditiru prosesor?
+      window.lemah = false;
+      try {
+        var g = document.createElement('canvas').getContext('webgl'),
+          e = g && g.getExtension('WEBGL_debug_renderer_info');
+        window.lemah = !g || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : '');
+        if (g && g.getExtension('WEBGL_lose_context')) g.getExtension('WEBGL_lose_context').loseContext();
+      } catch (x) {}
+
+      // layar ponsel sekarang sampai 3 titik per piksel; lebih dari 2 tidak kelihatan bedanya tapi kerjanya dua kali lipat
+      var asli = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio'),
+        batas = window.lemah ? 1 : 2;
+      try {
+        Object.defineProperty(window, 'devicePixelRatio', {
+          configurable: true,
+          get: function () { return Math.min(batas, asli && asli.get ? asli.get.call(window) : asli ? asli.value : 1); },
+        });
+      } catch (x) {}
+
+      // layar pembuka dihapus begitu aplikasinya tampil, tidak dibiarkan terus bergerak di belakang
+      var buka = function () {
+        var m = document.getElementById('muat');
+        if (!m) return;
+        m.style.opacity = 0;
+        setTimeout(function () { m.remove(); }, 380);
+        setTimeout(jaga, 1500);
+      };
+      window.addEventListener('flutter-first-frame', buka, { once: true });
+      setTimeout(buka, 15000);
+
+      // penjaga: kalau separuh bingkai dalam 1,3 detik lebih lama dari 42 ms, gerakan hiasannya dihentikan
+      var jaga = function () {
+        var L = [], m = 0, lalu = performance.now();
+        var f = function (n) {
+          if (window.lemah) return;
+          var d = n - lalu;
+          lalu = n;
+          if (document.hidden || d > 2500) { L = []; m = 0; }
+          else { L.push(d); m += d; }
+          if (m > 1300 && L.length > 2) {
+            L.sort(function (a, b) { return a - b; });
+            if (L[L.length >> 1] > 42) {
+              window.lemah = true;
+              if (window.saatLemah) window.saatLemah();
+              return;
+            }
+            L = [];
+            m = 0;
+          }
+          requestAnimationFrame(f);
+        };
+        requestAnimationFrame(f);
+      };
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

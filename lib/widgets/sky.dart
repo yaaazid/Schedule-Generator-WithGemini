@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -94,9 +95,15 @@ class _SkyThings extends CustomPainter {
     }
   }
 
-  static void cloud(Canvas canvas, Offset o, double w, Color c, double a, Random r) {
-    canvas.saveLayer(null, Paint()..color = Colors.white.withValues(alpha: a));
-    final p = Paint()..maskFilter = MaskFilter.blur(BlurStyle.normal, w * .035);
+  /// Awan digambar sekali jadi gambar kecil, lalu ditempel. Menggambarnya langsung berarti satu lapisan
+  /// sebesar layar dengan blur untuk tiap awan, dan itu membuat tab peramban kehabisan tenaga.
+  static final _awan = <(int, Color), ui.Image>{};
+  static const _lebar = 320.0;
+
+  static ui.Image _cetak(int jenis, Color c) => _awan.putIfAbsent((jenis, c), () {
+    final rec = ui.PictureRecorder(), canvas = Canvas(rec), r = Random(jenis * 31 + 5);
+    const w = 260.0, o = Offset(_lebar / 2, 110);
+    final p = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, w * .035);
     for (var i = 0; i < 9; i++) {
       final t = i / 8, h = sin(t * pi) * w * .2 * (.7 + r.nextDouble() * .6);
       final at = o + Offset((t - .5) * w, -h * .55);
@@ -106,14 +113,27 @@ class _SkyThings extends CustomPainter {
       ).createShader(Rect.fromCircle(center: at, radius: h + w * .06));
       canvas.drawCircle(at, h * .75 + w * .045, p);
     }
-    canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(Rect.fromCenter(center: o, width: w * 1.05, height: w * .1), Radius.circular(w)),
-        Paint()
-          ..color = Color.lerp(c, const Color(0xFFB9CBEA), .35)!
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * .035),
-      )
-      ..restore();
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromCenter(center: o, width: w * 1.05, height: w * .1), const Radius.circular(w)),
+      Paint()
+        ..color = Color.lerp(c, const Color(0xFFB9CBEA), .35)!
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, w * .035),
+    );
+    final pic = rec.endRecording(), img = pic.toImageSync(_lebar.toInt(), 150);
+    pic.dispose();
+    return img;
+  });
+
+  static void cloud(Canvas canvas, Offset o, double w, Color c, double a, Random r) {
+    final k = w / 260;
+    canvas.drawImageRect(
+      _cetak(r.nextInt(5), c),
+      const Rect.fromLTWH(0, 0, _lebar, 150),
+      Rect.fromLTWH(o.dx - _lebar / 2 * k, o.dy - 110 * k, _lebar * k, 150 * k),
+      Paint()
+        ..color = Colors.white.withValues(alpha: a)
+        ..filterQuality = FilterQuality.medium,
+    );
   }
 
   @override
